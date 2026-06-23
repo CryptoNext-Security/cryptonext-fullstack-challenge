@@ -1,0 +1,15 @@
+{
+  "name": "cryptonext-fullstack-challenge",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --parallel -r dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "test": "pnpm --filter @cryptonext/contracts test && pnpm --filter @cryptonext/api test && pnpm --filter @cryptonext/web test",
+    "db:migrate": "pnpm --filter @cryptonext/api db:migrate"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: cryptonext
+          POSTGRES_USER: cryptonext
+          POSTGRES_PASSWORD: cryptonext
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cryptonext -d cryptonext"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://cryptonext:cryptonext@localhost:5432/cryptonext
+      API_PORT: 3001
+      NEXT_PUBLIC_API_URL: http://localhost:3001
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Build contracts
+        run: pnpm --filter @cryptonext/contracts build
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Initialize database schema
+        run: |
+          PGPASSWORD=cryptonext psql -h localhost -U cryptonext -d cryptonext -f init-scripts/01-schema.sql
+          PGPASSWORD=cryptonext psql -h localhost -U cryptonext -d cryptonext -f init-scripts/02-seed.sql
+
+      - name: Apply indexes migration
+        run: pnpm db:migrate
+
+      - name: Run API tests
+        run: pnpm test
+
+      - name: Build API
+        run: pnpm --filter @cryptonext/api build
+
+      - name: Build Web
+        run: pnpm --filter @cryptonext/web build
