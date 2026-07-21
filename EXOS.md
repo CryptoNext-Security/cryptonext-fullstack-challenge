@@ -59,8 +59,7 @@ Returns the number of events per day over a given period.
 
 ## What matters
 
-- All code should be written in TypeScript with strict typing. We expect end-to-end type safety across the database access layer, API contracts, and frontend usage.
-- Design the API and frontend with scalability in mind, even though the dataset is small. In production, tables can have hundreds of millions of rows.
+- Design the API and frontend with scalability in mind, even though the dataset is small.
 - We will pay particular attention to behavior under large datasets, correctness of pagination, filter consistency, and how edge cases are documented.
 - AI tools are allowed. However, candidates remain fully responsible for the submitted code and must be able to explain and justify all technical choices.
 - The README.md should explain how to set up, run, and use the application.
